@@ -1,0 +1,27 @@
+{
+  "course": "DSC293 — Pakistan Field Capstone",
+  "project_code": "Project 10 / 35",
+  "project_title": "Grocery Checkout Queues",
+  "category": "Food & Shops",
+  "decision_question": "Estimate customer waiting time and advise optimal staffed checkout counters.",
+  "collection_days_required": 18,
+  "slots_per_day": 3,
+  "slots": ["morning", "afternoon", "evening"],
+  "slot_windows": {
+    "morning": "10:00 AM - 11:00 AM",
+    "afternoon": "02:00 PM - 03:00 PM",
+    "evening": "07:00 PM - 08:00 PM"
+  },
+  "target_wait_minutes": 5.0,
+  "max_counters_to_simulate": 6,
+  "group_name": "[Fill Group Name]",
+  "store_name": "[Fill Store Name & Area]",
+  "members": [
+    {"name": "[Member 1 Name]", "reg_no": "[Reg #1]"},
+    {"name": "[Member 2 Name]", "reg_no": "[Reg #2]"},
+    {"name": "[Member 3 Name]", "reg_no": "[Reg #3]"}
+  ],
+  "instructor_name": "[Fill Instructor Name]",
+  "submission_date": "[Fill Submission Date]",
+  "github_url": "https://github.com/<your-username>/grocery-checkout-queues"
+}
