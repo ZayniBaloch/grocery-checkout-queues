@@ -391,12 +391,11 @@ def generate_pdf_report(
         story.append(Paragraph("Figure 5: Test MAE, Test RMSE (Standard vs Train-Only Bootstrap), and Actual vs Predicted wait times.", small))
         story.append(Spacer(1, 0.25 * cm))
 
-    img_fi = _fit_image(fig_dir / "feature_importance.png", usable_w, 6.8 * cm)
+    img_fi = _fit_image(fig_dir / "feature_importance.png", usable_w, 6.2 * cm)
     if img_fi:
         story.append(img_fi)
         story.append(Paragraph("Figure 6: Random Forest feature importances and Linear Regression standardized effects.", small))
-
-    story.append(PageBreak())
+        story.append(Spacer(1, 0.25 * cm))
 
     # Section 5: Staffed-Counter Operational Advice & Dashboard
     story.append(Paragraph("5. Staffed-Counter Operational Advice & Dashboard", h1))
