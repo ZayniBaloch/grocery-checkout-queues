@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 from typing import Any
@@ -146,40 +147,90 @@ def generate_pdf_report(
     story: list[Any] = []
 
     # Cover Banner
-    banner_data = [
+    banner_sub = ParagraphStyle(
+        "BannerSub",
+        parent=body,
+        fontSize=9.5,
+        leading=13,
+        textColor=colors.HexColor("#CBD5E1"),
+        spaceAfter=4,
+    )
+    banner_title = ParagraphStyle(
+        "BannerTitle",
+        parent=body,
+        fontName="Helvetica-Bold",
+        fontSize=19,
+        leading=24,
+        textColor=colors.white,
+        spaceAfter=4,
+    )
+    banner_desc = ParagraphStyle(
+        "BannerDesc",
+        parent=body,
+        fontSize=10,
+        leading=14,
+        textColor=colors.HexColor("#E2E8F0"),
+        spaceAfter=0,
+    )
+    cell_style = ParagraphStyle(
+        "CellWrap",
+        parent=body,
+        fontSize=8.5,
+        leading=11.5,
+        spaceAfter=0,
+    )
+    banner = Table(
         [
-            Paragraph(
-                f"<font size='10' color='#CBD5E1'>{cfg.get('course', 'DSC293 — Pakistan Field Capstone')} | {cfg.get('project_code', 'Project 10 / 35')}</font><br/>"
-                f"<font size='19' color='#FFFFFF'><b>{cfg.get('project_title', 'Grocery Checkout Queues')}</b></font><br/>"
-                f"<font size='10' color='#E2E8F0'>Decision Question: {cfg.get('decision_question', 'Estimate customer waiting time.')}</font>",
-                body,
-            )
-        ]
-    ]
-    banner = Table(banner_data, colWidths=[usable_w])
+            [
+                [
+                    Paragraph(
+                        f"{cfg.get('course', 'DSC293 — Pakistan Field Capstone')} | {cfg.get('project_code', 'Project 10 / 35')}",
+                        banner_sub,
+                    ),
+                    Paragraph(cfg.get("project_title", "Grocery Checkout Queues"), banner_title),
+                    Paragraph(
+                        f"Decision Question: {cfg.get('decision_question', 'Estimate customer waiting time.')}",
+                        banner_desc,
+                    ),
+                ]
+            ]
+        ],
+        colWidths=[usable_w],
+    )
     banner.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (-1, -1), NAVY),
                 ("LEFTPADDING", (0, 0), (-1, -1), 14),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 14),
-                ("TOPPADDING", (0, 0), (-1, -1), 14),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 14),
+                ("TOPPADDING", (0, 0), (-1, -1), 12),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 12),
             ]
         )
     )
     story.append(banner)
     story.append(Spacer(1, 0.35 * cm))
 
-    # Project Metadata Grid
+    # Project Metadata Grid (wrapped & XML-escaped in Paragraphs to prevent overflow)
     members_str = ", ".join(f"{m['name']} ({m['reg_no']})" for m in cfg.get("members", []))
     meta_rows = [
         ["Field", "Details"],
-        ["Group / Members", f"{cfg.get('group_name', '')} — {members_str}"],
-        ["Store Observed", str(cfg.get("store_name", ""))],
-        ["Collection Window", f"{eda['date_start']} to {eda['date_end']} ({eda['unique_days']} days, {eda['n_rows']} slot observations)"],
-        ["Instructor / Submission", f"{cfg.get('instructor_name', '')} | {cfg.get('submission_date', '')}"],
-        ["GitHub Repository", str(cfg.get("github_url", ""))],
+        ["Group / Members", Paragraph(html.escape(f"{cfg.get('group_name', '')} — {members_str}"), cell_style)],
+        ["Store Observed", Paragraph(html.escape(str(cfg.get("store_name", ""))), cell_style)],
+        [
+            "Collection Window",
+            Paragraph(
+                html.escape(
+                    f"{eda['date_start']} to {eda['date_end']} ({eda['unique_days']} days, {eda['n_rows']} slot observations)"
+                ),
+                cell_style,
+            ),
+        ],
+        [
+            "Instructor / Submission",
+            Paragraph(html.escape(f"{cfg.get('instructor_name', '')} | {cfg.get('submission_date', '')}"), cell_style),
+        ],
+        ["GitHub Repository", Paragraph(html.escape(str(cfg.get("github_url", ""))), cell_style)],
     ]
     story.append(_styled_table(meta_rows, col_widths=[4.2 * cm, usable_w - 4.2 * cm]))
     story.append(Spacer(1, 0.3 * cm))
@@ -267,31 +318,31 @@ def generate_pdf_report(
         )
     )
 
-    img_hm = _fit_image(fig_dir / "queue_heatmap.png", usable_w, 8.2 * cm)
+    story.append(PageBreak())
+
+    img_hm = _fit_image(fig_dir / "queue_heatmap.png", usable_w, 7.2 * cm)
     if img_hm:
         story.append(img_hm)
         story.append(Paragraph("Figure 1: Checkout queue size and average wait time heatmap across Day of Week and Time Slot.", small))
+        story.append(Spacer(1, 0.3 * cm))
 
-    story.append(PageBreak())
-
-    img_wd = _fit_image(fig_dir / "wait_distribution.png", usable_w, 7.6 * cm)
+    img_wd = _fit_image(fig_dir / "wait_distribution.png", usable_w, 7.2 * cm)
     if img_wd:
         story.append(img_wd)
         story.append(Paragraph("Figure 2: Overall waiting-time distribution and spread across daily slots.", small))
-        story.append(Spacer(1, 0.25 * cm))
+        story.append(Spacer(1, 0.3 * cm))
 
-    img_qv = _fit_image(fig_dir / "queue_vs_wait.png", usable_w, 7.6 * cm)
+    img_qv = _fit_image(fig_dir / "queue_vs_wait.png", usable_w, 7.2 * cm)
     if img_qv:
         story.append(img_qv)
         story.append(Paragraph("Figure 3: Relationship between queue size, per-counter queue load, and waiting minutes.", small))
-        story.append(Spacer(1, 0.25 * cm))
+        story.append(Spacer(1, 0.3 * cm))
 
-    img_dt = _fit_image(fig_dir / "daily_trend.png", usable_w, 6.8 * cm)
+    img_dt = _fit_image(fig_dir / "daily_trend.png", usable_w, 6.2 * cm)
     if img_dt:
         story.append(img_dt)
         story.append(Paragraph("Figure 4: Chronological waiting-time trend across the field collection window.", small))
-
-    story.append(PageBreak())
+        story.append(Spacer(1, 0.2 * cm))
 
     # Section 4: Machine Learning & Model Comparison
     story.append(Paragraph("4. Regression Modeling & 3-Model Comparison", h1))

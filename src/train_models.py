@@ -151,12 +151,14 @@ def plot_model_comparison(
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(models, rotation=12, ha="right")
     axes[0].set_ylabel("Error (minutes, lower is better)")
-    axes[0].set_title("Test MAE Comparison", fontsize=12, fontweight="bold")
-    axes[0].legend(frameon=True, fontsize=8.5)
+    axes[0].set_title("Test MAE Comparison", fontsize=12, fontweight="bold", pad=12)
+    max_mae = max(float(std_df["test_mae"].max()), float(boot_df["test_mae"].max()), 0.1)
+    axes[0].set_ylim(0, max_mae * 1.24)
+    axes[0].legend(frameon=True, fontsize=8.5, loc="lower right")
     for idx, val in enumerate(std_df["test_mae"]):
-        axes[0].text(idx - w / 2, val + 0.04, f"{val:.2f}", ha="center", va="bottom", fontsize=8)
+        axes[0].text(idx - w / 2, val + max_mae * 0.025, f"{val:.2f}", ha="center", va="bottom", fontsize=8.5)
     for idx, val in enumerate(boot_df["test_mae"]):
-        axes[0].text(idx + w / 2, val + 0.04, f"{val:.2f}", ha="center", va="bottom", fontsize=8)
+        axes[0].text(idx + w / 2, val + max_mae * 0.025, f"{val:.2f}", ha="center", va="bottom", fontsize=8.5)
 
     # Panel 2: Test RMSE & R^2
     axes[1].bar(x - w / 2, std_df["test_rmse"], width=w, color="#E76F51", label="Standard RMSE")
@@ -164,12 +166,14 @@ def plot_model_comparison(
     axes[1].set_xticks(x)
     axes[1].set_xticklabels(models, rotation=12, ha="right")
     axes[1].set_ylabel("RMSE (minutes, lower is better)")
-    axes[1].set_title("Test RMSE Comparison", fontsize=12, fontweight="bold")
-    axes[1].legend(frameon=True, fontsize=8.5)
+    axes[1].set_title("Test RMSE Comparison", fontsize=12, fontweight="bold", pad=12)
+    max_rmse = max(float(std_df["test_rmse"].max()), float(boot_df["test_rmse"].max()), 0.1)
+    axes[1].set_ylim(0, max_rmse * 1.24)
+    axes[1].legend(frameon=True, fontsize=8.5, loc="lower right")
     for idx, val in enumerate(std_df["test_rmse"]):
-        axes[1].text(idx - w / 2, val + 0.04, f"{val:.2f}", ha="center", va="bottom", fontsize=8)
+        axes[1].text(idx - w / 2, val + max_rmse * 0.025, f"{val:.2f}", ha="center", va="bottom", fontsize=8.5)
     for idx, val in enumerate(boot_df["test_rmse"]):
-        axes[1].text(idx + w / 2, val + 0.04, f"{val:.2f}", ha="center", va="bottom", fontsize=8)
+        axes[1].text(idx + w / 2, val + max_rmse * 0.025, f"{val:.2f}", ha="center", va="bottom", fontsize=8.5)
 
     # Panel 3: Actual vs Predicted (Standard models)
     colors = ["#1B4965", "#2A9D8F", "#E76F51"]

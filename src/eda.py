@@ -187,23 +187,31 @@ def plot_queue_vs_wait(df: pd.DataFrame, output_path: Path) -> None:
 
 
 def plot_daily_trend(df: pd.DataFrame, output_path: Path) -> None:
-    """Save chronological daily trend of wait time by slot."""
+    """Save chronological daily trend of wait time by slot (7-day rolling smooth for >35 days)."""
     slots = order_slots(df["slot"].unique().tolist())
     fig, ax = plt.subplots(figsize=(11, 4.4), dpi=200)
+    use_rolling = df["date"].dt.date.nunique() > 35
 
     for idx, slot in enumerate(slots):
-        sub = df[df["slot"] == slot].groupby("date", as_index=False)["wait_min"].mean()
-        ax.plot(
-            sub["date"],
-            sub["wait_min"],
-            marker="o",
-            linewidth=2,
-            markersize=5,
-            color=PALETTE[idx % len(PALETTE)],
-            label=slot.title(),
-        )
+        sub = df[df["slot"] == slot].groupby("date", as_index=False)["wait_min"].mean().sort_values("date")
+        color = PALETTE[idx % len(PALETTE)]
+        if use_rolling:
+            ax.plot(sub["date"], sub["wait_min"], linewidth=0.9, alpha=0.28, color=color)
+            rolled = sub["wait_min"].rolling(7, min_periods=1).mean()
+            ax.plot(sub["date"], rolled, linewidth=2.2, color=color, label=f"{slot.title()} (7-day avg)")
+        else:
+            ax.plot(
+                sub["date"],
+                sub["wait_min"],
+                marker="o",
+                linewidth=2,
+                markersize=5,
+                color=color,
+                label=slot.title(),
+            )
 
-    ax.set_title("Daily Checkout Waiting Time Across Collection Period", fontsize=13, fontweight="bold")
+    title_suffix = " (with 7-Day Rolling Average)" if use_rolling else ""
+    ax.set_title(f"Daily Checkout Waiting Time Across Collection Period{title_suffix}", fontsize=13, fontweight="bold")
     ax.set_xlabel("Date")
     ax.set_ylabel("Average Waiting Time (minutes)")
     ax.legend(title="Slot", frameon=True)

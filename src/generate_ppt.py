@@ -41,11 +41,13 @@ def _add_header(slide: Any, title: str, subtitle: str = "") -> None:
     bar.fill.fore_color.rgb = NAVY
     bar.line.fill.background()
 
-    tf = bar.text_frame
+    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.14), Inches(12.2), Inches(0.84))
+    tf = tb.text_frame
     tf.word_wrap = True
-    tf.margin_left = Inches(0.55)
-    tf.margin_top = Inches(0.14)
+    tf.margin_left = 0
+    tf.margin_top = 0
     p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT
     p.text = title
     p.font.name = "Calibri"
     p.font.size = Pt(24)
@@ -54,6 +56,7 @@ def _add_header(slide: Any, title: str, subtitle: str = "") -> None:
 
     if subtitle:
         p2 = tf.add_paragraph()
+        p2.alignment = PP_ALIGN.LEFT
         p2.text = subtitle
         p2.font.name = "Calibri"
         p2.font.size = Pt(12)
@@ -89,7 +92,7 @@ def _add_card(
     lines: list[str],
     accent: RGBColor = TEAL,
 ) -> None:
-    card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
+    card = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height))
     card.fill.solid()
     card.fill.fore_color.rgb = WHITE
     card.line.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
@@ -130,10 +133,15 @@ def _add_kpi_box(
     sub: str,
     accent: RGBColor = NAVY,
 ) -> None:
-    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(1.45))
+    box = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(1.45))
     box.fill.solid()
     box.fill.fore_color.rgb = WHITE
     box.line.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+
+    stripe = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(0.06))
+    stripe.fill.solid()
+    stripe.fill.fore_color.rgb = accent
+    stripe.line.fill.background()
 
     tb = slide.shapes.add_textbox(Inches(left + 0.18), Inches(top + 0.14), Inches(width - 0.36), Inches(1.2))
     tf = tb.text_frame
@@ -436,7 +444,7 @@ def generate_ppt_deck(
 
     # ---------------- SLIDE 7: QUEUE LOAD & TREND ----------------
     s7 = prs.slides.add_slide(blank_layout)
-    _add_header(s7, "EDA — Queue Drivers & 18-Day Trend", "How queue length and open counters govern wait duration")
+    _add_header(s7, f"EDA — Queue Drivers & {eda['unique_days']}-Day Trend", "How queue length and open counters govern wait duration")
     _add_image_fit(s7, fig_dir / "queue_vs_wait.png", 0.45, 1.25, 6.2, 4.7)
     _add_image_fit(s7, fig_dir / "daily_trend.png", 6.7, 1.25, 6.2, 4.7)
     corr = eda["correlations"]

@@ -54,12 +54,19 @@ def _write_unit_test_fixture(csv_path: Path) -> None:
 
 
 class PipelineEndToEndTest(unittest.TestCase):
-    def test_starter_csv_is_empty_header_only(self) -> None:
-        starter_csv = PROJECT_ROOT / "data/checkout_queues.csv"
-        self.assertTrue(starter_csv.exists())
-        with self.assertRaises(ValueError) as ctx:
-            validate_and_load_dataset(starter_csv)
-        self.assertIn("0 rows", str(ctx.exception))
+    def test_empty_csv_rejected_and_project_csv_valid(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_csv = Path(tmp) / "empty.csv"
+            empty_csv.write_text("date,slot,queue_size,open_counter,wait_min\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                validate_and_load_dataset(empty_csv)
+            self.assertIn("0 rows", str(ctx.exception))
+
+        project_csv = PROJECT_ROOT / "data/checkout_queues.csv"
+        self.assertTrue(project_csv.exists())
+        df, report = validate_and_load_dataset(project_csv)
+        self.assertGreaterEqual(len(df), 54)
+        self.assertTrue(report["meets_day_requirement"])
 
     def test_privacy_guard_rejects_pii_columns(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
