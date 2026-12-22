@@ -258,7 +258,7 @@ def train_and_compare(
     csv_path: str | Path = "data/checkout_queues.csv",
     output_dir: str | Path = "outputs",
     model_dir: str | Path = "models",
-    required_days: int = 18,
+    required_days: int = 14,
     slots_per_day: int = 3,
     test_size: float = 0.2,
     bootstrap_size: int = 200,

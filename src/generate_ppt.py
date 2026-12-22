@@ -461,8 +461,8 @@ def _build_slide_figures(
         edgecolor="white",
         ax=ax,
     )
-    med_w = float(df["wait_min"].median())
-    p90_w = float(np.percentile(df["wait_min"], 90))
+    med_w = round(float(df["wait_min"].median()), 2)
+    p90_w = round(float(np.percentile(df["wait_min"], 90)), 2)
     ax.axvline(med_w, color="#0D9488", linestyle="-", linewidth=2.4, label=f"Median: {med_w:.1f} min")
     ax.axvline(p90_w, color="#E05A47", linestyle="--", linewidth=2.2, label=f"90th Pct: {p90_w:.1f} min")
     ax.set_title("How Long Do Shoppers Wait?", fontsize=14, fontweight="bold", color="#0F2942", pad=10)
@@ -491,7 +491,7 @@ def _build_slide_figures(
     )
     ax2.axhline(target_wait, color="#0D9488", linestyle="--", linewidth=1.8, alpha=0.8)
     for idx, s in enumerate(slots):
-        avg_s = float(df[df["slot"] == s]["wait_min"].mean())
+        avg_s = round(float(df[df["slot"] == s]["wait_min"].mean()), 2)
         ax2.text(
             idx,
             float(df["wait_min"].max()) * 1.04,
@@ -697,7 +697,7 @@ def generate_ppt_deck(
     ml = json.loads((out_dir / "model_comparison.json").read_text(encoding="utf-8"))
     df, _ = validate_and_load_dataset(
         root / "data/checkout_queues.csv",
-        required_days=int(cfg.get("collection_days_required", 18)),
+        required_days=int(cfg.get("collection_days_required", 14)),
         slots_per_day=int(cfg.get("slots_per_day", 3)),
     )
     bundle = load_trained_models(root / "models")
@@ -788,11 +788,11 @@ def generate_ppt_deck(
     uni = cfg.get("university", "COMSATS University Islamabad, Abbottabad Campus")
     dept = cfg.get("department", "Department of Computer Science — BS (CS)")
 
-    tb_m = s1.shapes.add_textbox(Inches(0.95), Inches(4.55), Inches(8.0), Inches(2.2))
+    tb_m = s1.shapes.add_textbox(Inches(0.95), Inches(4.35), Inches(8.1), Inches(2.85))
     tfm = tb_m.text_frame
     tfm.word_wrap = True
     pm1 = tfm.paragraphs[0]
-    pm1.text = "PRESENTED BY"
+    pm1.text = "GROUP MEMBERS" if len(members) > 1 else "PRESENTED BY"
     pm1.font.name = FONT_FAMILY
     pm1.font.size = Pt(10)
     pm1.font.bold = True
@@ -801,7 +801,7 @@ def generate_ppt_deck(
     pm2 = tfm.add_paragraph()
     pm2.text = mem_lines
     pm2.font.name = FONT_FAMILY
-    pm2.font.size = Pt(16)
+    pm2.font.size = Pt(14.5 if len(members) > 1 else 16)
     pm2.font.bold = True
     pm2.font.color.rgb = WHITE
     pm2.space_before = Pt(4)
@@ -809,9 +809,9 @@ def generate_ppt_deck(
     pm3 = tfm.add_paragraph()
     pm3.text = f"{uni}\n{dept}   •   {cfg.get('submission_date', '')}"
     pm3.font.name = FONT_FAMILY
-    pm3.font.size = Pt(12.5)
+    pm3.font.size = Pt(11.5)
     pm3.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
-    pm3.space_before = Pt(10)
+    pm3.space_before = Pt(8)
 
     # Right summary panel (3 clean highlight stats on cover)
     cover_stats = [
@@ -852,7 +852,7 @@ def generate_ppt_deck(
 
     _set_notes(
         s1,
-        "Assalam-o-Alaikum everyone. Today I am presenting DSC293 Project 10: Grocery Checkout Queues. "
+        "Assalam-o-Alaikum everyone. Today we are presenting DSC293 Project 10: Grocery Checkout Queues. "
         "The goal is simple: predict how many minutes a shopper will wait at checkout and help a store decide "
         "exactly how many counters to open during busy versus quiet hours.",
     )
@@ -940,7 +940,7 @@ def generate_ppt_deck(
 
     # 5 visual schema cards in a crisp row
     fields = [
-        ("date", "Calendar Date", "e.g. 2026-06-01\nExtracts weekday vs weekend", NAVY),
+        ("date", "Calendar Date", f"e.g. {eda['date_start']}\nExtracts weekday vs weekend", NAVY),
         ("slot", "Daily Time Slot", "Morning, Afternoon,\nor Evening (3/day)", SLATE_BLUE),
         ("queue_size", "Shoppers in Line", "Headcount waiting\nacross checkout lines", CORAL),
         ("open_counter", "Active Counters", "Number of billing\ncounters serving now", TEAL),
@@ -1029,7 +1029,22 @@ def generate_ppt_deck(
                 f"{vals['max_wait']:.1f} min",
             ]
         )
-    _add_clean_table(s4, slot_tbl, 0.6, 3.30, 12.133, 2.35, highlight_row=len(slot_tbl) - 1, font_size=12)
+    top_wait_slot = max(slots, key=lambda s: eda["per_slot"][s]["avg_wait"])
+    top_wait_vals = eda["per_slot"][top_wait_slot]
+    top_q_slot = max(slots, key=lambda s: eda["per_slot"][s]["avg_queue"])
+    top_q_vals = eda["per_slot"][top_q_slot]
+    _add_clean_table(s4, slot_tbl, 0.6, 3.30, 12.133, 2.35, highlight_row=slots.index(top_wait_slot) + 1, font_size=12)
+
+    if top_wait_slot == top_q_slot:
+        s4_pattern = (
+            f"Key Pattern:  {top_q_slot.title()} queues average {top_q_vals['avg_queue']:.1f} shoppers "
+            f"({eve_mult}x Morning) — pushing average wait to {top_wait_vals['avg_wait']:.1f} min despite opening more counters."
+        )
+    else:
+        s4_pattern = (
+            f"Key Pattern:  {top_q_slot.title()} brings the biggest queues ({top_q_vals['avg_queue']:.1f} shoppers, {eve_mult}x Morning), "
+            f"while {top_wait_slot.title()} has the longest waits ({top_wait_vals['avg_wait']:.1f} min) with only {top_wait_vals['avg_counters']:.1f} open counters."
+        )
 
     _add_card(s4, 0.6, 5.95, 12.133, 0.85, fill_color=CORAL_LIGHT, border_color=CORAL, left_bar_color=CORAL)
     _add_text_block(
@@ -1038,15 +1053,16 @@ def generate_ppt_deck(
         6.12,
         11.6,
         0.55,
-        f"Key Pattern:  Evening queues average {eve_q:.1f} shoppers ({eve_mult}x larger than Morning) — pushing average wait up to {eda['per_slot'].get('evening', {}).get('avg_wait', ov['avg_wait']):.1f} min despite opening more counters.",
-        title_size=13.5,
+        s4_pattern,
+        title_size=13.0,
         title_color=INK,
     )
     _set_notes(
         s4,
-        f"Here is our dataset at a glance: {eda['n_rows']} observations across {eda['unique_days']} days. "
-        f"Overall customers wait an average of {ov['avg_wait']:.1f} minutes. Notice how evening queues grow nearly "
-        f"{eve_mult} times larger than morning queues, making evening the clear bottleneck.",
+        f"Here is our dataset at a glance: {eda['n_rows']} observations across {eda['unique_days']} days "
+        f"({eda['date_start']} to {eda['date_end']}). Overall customers wait an average of {ov['avg_wait']:.1f} minutes. "
+        f"{top_q_slot.title()} sees the largest queues ({top_q_vals['avg_queue']:.1f} shoppers), while {top_wait_slot.title()} "
+        f"records the longest average wait ({top_wait_vals['avg_wait']:.1f} min) due to fewer open counters.",
     )
 
     # =========================================================================
@@ -1056,7 +1072,7 @@ def generate_ppt_deck(
     _add_slide_chrome(
         s5,
         "04  •  Exploratory Analysis — Queue Heatmap",
-        f"Evening & Weekend Rush: Peak Hits {busiest['avg_queue']:.1f} Shoppers on {busiest['day']} {busiest['slot'].title()}",
+        f"Peak Congestion: {busiest['day']} {busiest['slot'].title()} Averages {busiest['avg_wait']:.1f} Min Wait",
         5,
         course=course,
     )
@@ -1089,9 +1105,10 @@ def generate_ppt_deck(
     )
     _set_notes(
         s5,
-        f"This heatmap makes rush hours impossible to miss. The dark red evening column shows queue sizes surging "
-        f"every single evening, peaking on {busiest['day']} evening at {busiest['avg_queue']:.1f} shoppers and "
-        f"{busiest['avg_wait']:.1f} minutes wait. {quietest['day']} morning is the calmest window.",
+        f"This heatmap makes bottlenecks easy to spot. Queue counts are highest in the evening column, "
+        f"while wait time peaks on {busiest['day']} {busiest['slot']} at {busiest['avg_wait']:.1f} minutes "
+        f"({busiest['avg_queue']:.1f} shoppers). {quietest['day']} {quietest['slot']} is the calmest window "
+        f"at {quietest['avg_wait']:.1f} minutes.",
     )
 
     # =========================================================================
@@ -1221,11 +1238,12 @@ def generate_ppt_deck(
     # =========================================================================
     # SLIDE 9: STAFFED-COUNTER ADVICE (ACTIONABLE OPERATIONS)
     # =========================================================================
+    under_target = sum(1 for item in staffing_plan[:6] if item["predicted_wait_typical"] <= target_w)
     s9 = prs.slides.add_slide(blank)
     _add_slide_chrome(
         s9,
         "08  •  Staffed-Counter Advice",
-        f"Action Plan: Opening 1–2 Extra Counters Brings Most Slots Under {target_w:.0f} Minutes",
+        f"Action Plan: Right-Sizing Counters Brings {under_target} of {len(staffing_plan[:6])} Windows Under {target_w:.0f} Minutes",
         9,
         course=course,
     )
@@ -1337,7 +1355,7 @@ def generate_ppt_deck(
             f"GitHub Repo:  {cfg.get('github_url', '')}",
             "Working Dashboard:  app.py (Streamlit) + dashboard_server.py (zero-install local)",
             "3-Model Comparison:  Linear Regression vs Decision Tree vs Random Forest",
-            "PDF Report, 10-Slide PowerPoint Deck, & Printable Field Logbook",
+            f"PDF Report, 10-Slide PowerPoint Deck, & Printable {cfg.get('collection_days_required', 14)}-Day Field Logbook",
         ],
         title_size=15,
         body_size=12,
@@ -1375,7 +1393,7 @@ def generate_ppt_deck(
         s10,
         "To wrap up, we delivered the complete end-to-end capstone: clean code on GitHub, a working interactive "
         "dashboard with heatmap, wait distribution, and staffed-counter simulator, full 3-model comparison, PDF report, "
-        "and slides. Thank you — I'd love to show a quick live demo of the dashboard and take your questions!",
+        "and slides. Thank you — we'd love to show a quick live demo of the dashboard and take your questions!",
     )
 
     prs.save(str(pptx_path))

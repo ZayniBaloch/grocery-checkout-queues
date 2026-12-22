@@ -1,17 +1,17 @@
 {
   "best_model_name": "Linear Regression",
   "best_model_metrics": {
-    "test_mae": 0.525,
-    "test_rmse": 0.663,
-    "test_r2": 0.957,
-    "cv_mae": 0.546,
-    "cv_rmse": 0.682
+    "test_mae": 0.649,
+    "test_rmse": 0.883,
+    "test_r2": 0.95,
+    "cv_mae": 0.746,
+    "cv_rmse": 0.937
   },
   "split_info": {
-    "total_rows": 510,
-    "train_rows": 408,
-    "test_rows": 102,
-    "bootstrap_train_rows": 408,
+    "total_rows": 42,
+    "train_rows": 33,
+    "test_rows": 9,
+    "bootstrap_train_rows": 200,
     "cv_folds": 5,
     "stratified_by_slot": true,
     "leakage_free_train_only_bootstrap": true
@@ -20,90 +20,90 @@
     {
       "model": "Linear Regression",
       "training_mode": "Standard (Real Only)",
-      "train_rows": 408,
-      "test_rows": 102,
-      "cv_mae": 0.546,
-      "cv_rmse": 0.682,
-      "test_mae": 0.525,
-      "test_rmse": 0.663,
-      "test_r2": 0.957
+      "train_rows": 33,
+      "test_rows": 9,
+      "cv_mae": 0.746,
+      "cv_rmse": 0.937,
+      "test_mae": 0.649,
+      "test_rmse": 0.883,
+      "test_r2": 0.95
     },
     {
       "model": "Linear Regression",
       "training_mode": "Train-Only Bootstrap",
-      "train_rows": 408,
-      "test_rows": 102,
+      "train_rows": 200,
+      "test_rows": 9,
       "cv_mae": null,
       "cv_rmse": null,
-      "test_mae": 0.532,
-      "test_rmse": 0.674,
-      "test_r2": 0.956
+      "test_mae": 0.739,
+      "test_rmse": 1.028,
+      "test_r2": 0.932
     },
     {
       "model": "Decision Tree",
       "training_mode": "Standard (Real Only)",
-      "train_rows": 408,
-      "test_rows": 102,
-      "cv_mae": 0.592,
-      "cv_rmse": 0.747,
-      "test_mae": 0.567,
-      "test_rmse": 0.734,
-      "test_r2": 0.948
+      "train_rows": 33,
+      "test_rows": 9,
+      "cv_mae": 0.868,
+      "cv_rmse": 1.169,
+      "test_mae": 1.223,
+      "test_rmse": 1.701,
+      "test_r2": 0.813
     },
     {
       "model": "Decision Tree",
       "training_mode": "Train-Only Bootstrap",
-      "train_rows": 408,
-      "test_rows": 102,
+      "train_rows": 200,
+      "test_rows": 9,
       "cv_mae": null,
       "cv_rmse": null,
-      "test_mae": 0.543,
-      "test_rmse": 0.747,
-      "test_r2": 0.946
+      "test_mae": 1.054,
+      "test_rmse": 1.572,
+      "test_r2": 0.84
     },
     {
       "model": "Random Forest",
       "training_mode": "Standard (Real Only)",
-      "train_rows": 408,
-      "test_rows": 102,
-      "cv_mae": 0.584,
-      "cv_rmse": 0.733,
-      "test_mae": 0.533,
-      "test_rmse": 0.673,
-      "test_r2": 0.956
+      "train_rows": 33,
+      "test_rows": 9,
+      "cv_mae": 0.86,
+      "cv_rmse": 1.162,
+      "test_mae": 1.074,
+      "test_rmse": 1.271,
+      "test_r2": 0.896
     },
     {
       "model": "Random Forest",
       "training_mode": "Train-Only Bootstrap",
-      "train_rows": 408,
-      "test_rows": 102,
+      "train_rows": 200,
+      "test_rows": 9,
       "cv_mae": null,
       "cv_rmse": null,
-      "test_mae": 0.525,
-      "test_rmse": 0.714,
-      "test_r2": 0.95
+      "test_mae": 0.914,
+      "test_rmse": 1.269,
+      "test_r2": 0.896
     }
   ],
   "feature_insights": {
     "random_forest_importance": {
-      "queue_per_counter": 0.9797,
-      "day_of_week": 0.0072,
-      "queue_size": 0.0061,
-      "slot_evening": 0.0018,
-      "open_counter": 0.0016,
-      "slot_afternoon": 0.0013,
-      "is_weekend": 0.0012,
-      "slot_morning": 0.0012
+      "queue_per_counter": 0.9559,
+      "day_of_week": 0.0175,
+      "queue_size": 0.0093,
+      "slot_afternoon": 0.0065,
+      "open_counter": 0.0041,
+      "is_weekend": 0.003,
+      "slot_evening": 0.0024,
+      "slot_morning": 0.0011
     },
     "linear_regression_coefficients": {
-      "queue_per_counter": 2.9345,
-      "is_weekend": 0.0878,
-      "open_counter": 0.0819,
-      "slot_afternoon": 0.0427,
-      "queue_size": 0.013,
-      "slot_morning": -0.0058,
-      "slot_evening": -0.0369,
-      "day_of_week": -0.0547
+      "queue_per_counter": 2.9234,
+      "slot_afternoon": 0.3353,
+      "is_weekend": 0.2071,
+      "slot_morning": 0.1916,
+      "open_counter": 0.1767,
+      "queue_size": 0.0691,
+      "day_of_week": -0.1937,
+      "slot_evening": -0.5268
     }
   },
   "slots": [
@@ -113,12 +113,12 @@
   ],
   "validation": {
     "source_path": "/home/zayn/grocery-checkout-queues/data/checkout_queues.csv",
-    "n_rows": 510,
-    "unique_days": 170,
-    "required_days": 18,
-    "expected_rows": 54,
+    "n_rows": 42,
+    "unique_days": 14,
+    "required_days": 14,
+    "expected_rows": 42,
     "meets_day_requirement": true,
-    "date_start": "2026-06-01",
+    "date_start": "2026-11-04",
     "date_end": "2026-11-17",
     "slots": [
       "morning",

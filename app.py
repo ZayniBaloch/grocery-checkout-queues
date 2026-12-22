@@ -42,7 +42,7 @@ def render_empty_state(error_message: str) -> None:
     st.warning(error_message)
     st.markdown(
         """
-### How to Load Your Collected 18-Day Data
+### How to Load Your Collected 14-Day Data
 1. Populate `data/checkout_queues.csv` with your real field observations using these exact 5 columns:
    `date, slot, queue_size, open_counter, wait_min`
 2. Run the full pipeline in your terminal:
@@ -58,9 +58,11 @@ def render_empty_state(error_message: str) -> None:
 
 def main() -> None:
     st.title("🛒 Grocery Checkout Queues — Wait-Time & Staffing Dashboard")
+    members_str = " • ".join(f"{m['name']} ({m['reg_no']})" for m in CONFIG.get("members", []))
     st.caption(
         f"{CONFIG.get('course', 'DSC293')} | {CONFIG.get('project_code', 'Project 10 / 35')} | "
         f"Store: {CONFIG.get('store_name', '[Set in project_config.json]')}"
+        + (f" | Members: {members_str}" if members_str else "")
     )
 
     # Sidebar: data source & settings
@@ -85,7 +87,7 @@ def main() -> None:
         step=1,
     )
 
-    req_days = int(CONFIG.get("collection_days_required", 18))
+    req_days = int(CONFIG.get("collection_days_required", 14))
     slots_per_day = int(CONFIG.get("slots_per_day", 3))
 
     # Load dataset (uploaded CSV or default project CSV)
@@ -129,7 +131,7 @@ def main() -> None:
     summary = summarize_dataset(df)
     slots = order_slots(df["slot"].unique().tolist())
 
-    # Show validation warnings if < 18 days so far
+    # Show validation warnings if below required days so far
     for warn in validation.get("warnings", []):
         st.sidebar.warning(warn)
     st.sidebar.success(

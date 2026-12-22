@@ -21,7 +21,7 @@ from pptx import Presentation
 
 from dashboard_server import DashboardState, make_handler
 from src.advisor import advise_staffed_counters, load_trained_models
-from src.data_utils import validate_and_load_dataset
+from src.data_utils import load_config, validate_and_load_dataset
 from src.eda import run_eda
 from src.generate_logbook import generate_printable_logbook
 from src.generate_pdf import generate_pdf_report
@@ -62,10 +62,15 @@ class PipelineEndToEndTest(unittest.TestCase):
                 validate_and_load_dataset(empty_csv)
             self.assertIn("0 rows", str(ctx.exception))
 
+        cfg = load_config(PROJECT_ROOT / "project_config.json")
+        req_days = int(cfg.get("collection_days_required", 14))
+        slots_per_day = int(cfg.get("slots_per_day", 3))
         project_csv = PROJECT_ROOT / "data/checkout_queues.csv"
         self.assertTrue(project_csv.exists())
-        df, report = validate_and_load_dataset(project_csv)
-        self.assertGreaterEqual(len(df), 54)
+        df, report = validate_and_load_dataset(
+            project_csv, required_days=req_days, slots_per_day=slots_per_day
+        )
+        self.assertGreaterEqual(len(df), req_days * slots_per_day)
         self.assertTrue(report["meets_day_requirement"])
 
     def test_privacy_guard_rejects_pii_columns(self) -> None:

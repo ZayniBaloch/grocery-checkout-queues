@@ -86,7 +86,7 @@ def generate_pdf_report(
     ml = json.loads((out_dir / "model_comparison.json").read_text(encoding="utf-8"))
     df, _ = validate_and_load_dataset(
         root / "data/checkout_queues.csv",
-        required_days=int(cfg.get("collection_days_required", 18)),
+        required_days=int(cfg.get("collection_days_required", 14)),
         slots_per_day=int(cfg.get("slots_per_day", 3)),
     )
     bundle = load_trained_models(root / "models")
@@ -102,8 +102,8 @@ def generate_pdf_report(
         pagesize=A4,
         leftMargin=1.8 * cm,
         rightMargin=1.8 * cm,
-        topMargin=1.8 * cm,
-        bottomMargin=1.8 * cm,
+        topMargin=1.45 * cm,
+        bottomMargin=1.45 * cm,
         title=f"{cfg.get('project_title', 'Grocery Checkout Queues')} — Report",
     )
     usable_w = A4[0] - 3.6 * cm
@@ -113,10 +113,10 @@ def generate_pdf_report(
         "H1Custom",
         parent=styles["Heading1"],
         fontName="Helvetica-Bold",
-        fontSize=14,
+        fontSize=13.5,
         textColor=NAVY,
-        spaceBefore=12,
-        spaceAfter=6,
+        spaceBefore=9,
+        spaceAfter=4,
     )
     h2 = ParagraphStyle(
         "H2Custom",
@@ -209,13 +209,17 @@ def generate_pdf_report(
         )
     )
     story.append(banner)
-    story.append(Spacer(1, 0.35 * cm))
+    story.append(Spacer(1, 0.22 * cm))
 
     # Project Metadata Grid (wrapped & XML-escaped in Paragraphs to prevent overflow)
-    members_str = ", ".join(f"{m['name']} ({m['reg_no']})" for m in cfg.get("members", []))
+    group_name = html.escape(str(cfg.get("group_name", "")))
+    member_lines = "<br/>".join(
+        f"• {html.escape(m['name'])} ({html.escape(m['reg_no'])})" for m in cfg.get("members", [])
+    )
+    members_html = f"<b>{group_name}</b><br/>{member_lines}" if member_lines else group_name
     meta_rows = [
         ["Field", "Details"],
-        ["Group / Members", Paragraph(html.escape(f"{cfg.get('group_name', '')} — {members_str}"), cell_style)],
+        ["Group / Members", Paragraph(members_html, cell_style)],
         ["Store Observed", Paragraph(html.escape(str(cfg.get("store_name", ""))), cell_style)],
         [
             "Collection Window",
@@ -233,7 +237,7 @@ def generate_pdf_report(
         ["GitHub Repository", Paragraph(html.escape(str(cfg.get("github_url", ""))), cell_style)],
     ]
     story.append(_styled_table(meta_rows, col_widths=[4.2 * cm, usable_w - 4.2 * cm]))
-    story.append(Spacer(1, 0.3 * cm))
+    story.append(Spacer(1, 0.2 * cm))
 
     # Section 1: Executive Summary
     ov = eda["overall"]
@@ -273,7 +277,7 @@ def generate_pdf_report(
         Paragraph(
             f"Following store manager permission, observations were logged manually across "
             f"<b>{cfg.get('slots_per_day', 3)} fixed daily slots</b> ({', '.join(eda['slots'])}) targeting "
-            f"<b>{cfg.get('collection_days_required', 18)} days</b>. Each slot entry records five schema-validated fields: "
+            f"<b>{cfg.get('collection_days_required', 14)} days</b>. Each slot entry records five schema-validated fields: "
             f"<i>date, slot, queue_size, open_counter, wait_min</i>. Waiting time (<i>wait_min</i>) represents the "
             f"average stopwatch duration of multiple observed shoppers from joining the checkout line to reaching service.",
             body,

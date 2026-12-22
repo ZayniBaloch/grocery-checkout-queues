@@ -1,7 +1,7 @@
 model,training_mode,train_rows,test_rows,cv_mae,cv_rmse,test_mae,test_rmse,test_r2
-Linear Regression,Standard (Real Only),408,102,0.546,0.682,0.525,0.663,0.957
-Linear Regression,Train-Only Bootstrap,408,102,,,0.532,0.674,0.956
-Decision Tree,Standard (Real Only),408,102,0.592,0.747,0.567,0.734,0.948
-Decision Tree,Train-Only Bootstrap,408,102,,,0.543,0.747,0.946
-Random Forest,Standard (Real Only),408,102,0.584,0.733,0.533,0.673,0.956
-Random Forest,Train-Only Bootstrap,408,102,,,0.525,0.714,0.95
+Linear Regression,Standard (Real Only),33,9,0.746,0.937,0.649,0.883,0.95
+Linear Regression,Train-Only Bootstrap,200,9,,,0.739,1.028,0.932
+Decision Tree,Standard (Real Only),33,9,0.868,1.169,1.223,1.701,0.813
+Decision Tree,Train-Only Bootstrap,200,9,,,1.054,1.572,0.84
+Random Forest,Standard (Real Only),33,9,0.86,1.162,1.074,1.271,0.896
+Random Forest,Train-Only Bootstrap,200,9,,,0.914,1.269,0.896

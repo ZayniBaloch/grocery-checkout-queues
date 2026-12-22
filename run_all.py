@@ -2,7 +2,7 @@
 
 Usage:
     python3 run_all.py                  # Run full pipeline (logbook + EDA + 3 models + PDF + PPT)
-    python3 run_all.py --logbook-only   # Generate only the blank printable 18-day logbook PDF
+    python3 run_all.py --logbook-only   # Generate only the blank printable field logbook PDF
 """
 
 from __future__ import annotations
@@ -22,16 +22,16 @@ from src.train_models import train_and_compare
 def run_pipeline(project_root: str | Path = ".", logbook_only: bool = False) -> None:
     root = Path(project_root).resolve()
     cfg = load_config(root / "project_config.json")
-    req_days = int(cfg.get("collection_days_required", 18))
+    req_days = int(cfg.get("collection_days_required", 14))
     slots_per_day = int(cfg.get("slots_per_day", 3))
 
     print("=" * 68)
     print(f"  {cfg.get('course', 'DSC293')} — {cfg.get('project_title', 'Grocery Checkout Queues')}")
     print("=" * 68)
 
-    # Step 1: Always generate the blank printable 18-day field logbook
+    # Step 1: Always generate the printable field logbook
     logbook_path = generate_printable_logbook(root)
-    print(f"[1/5] Printable 18-day logbook ready: {logbook_path}")
+    print(f"[1/5] Printable {req_days}-day logbook ready: {logbook_path}")
     if logbook_only:
         return
 
@@ -99,7 +99,7 @@ def main() -> None:
     parser.add_argument(
         "--logbook-only",
         action="store_true",
-        help="Generate only the printable blank 18-day field logbook PDF.",
+        help="Generate only the printable field logbook PDF.",
     )
     args = parser.parse_args()
     run_pipeline(project_root=".", logbook_only=args.logbook_only)

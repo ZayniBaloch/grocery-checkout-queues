@@ -1,7 +1,8 @@
-"""Generate a blank, printable 18-Day Field Logbook & Store Manager Permission Slip (PDF)."""
+"""Generate a printable Field Logbook & Store Manager Permission Slip (PDF)."""
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 from typing import Any
 
@@ -27,18 +28,28 @@ BORDER = colors.HexColor("#94A3B8")
 DARK_TEXT = colors.HexColor("#1E293B")
 
 
+def _dataset_date_bounds(csv_path: Path) -> tuple[str, str]:
+    """Return (start_date, end_date) from the dataset CSV if populated, else blank lines."""
+    blank = "_____________________________________"
+    if not csv_path.exists():
+        return blank, blank
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        dates = sorted(row["date"].strip() for row in csv.DictReader(f) if row.get("date", "").strip())
+    return (dates[0], dates[-1]) if dates else (blank, blank)
+
+
 def generate_printable_logbook(
     project_root: str | Path = ".",
     output_pdf: str | Path | None = None,
 ) -> Path:
-    """Create a blank printable PDF logbook for genuine 18-day x 3-slot field notes."""
+    """Create a printable PDF logbook for genuine field notes matching project_config.json."""
     root = Path(project_root)
     cfg = load_config(root / "project_config.json")
     deliv_dir = root / "deliverables"
     deliv_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = Path(output_pdf) if output_pdf else deliv_dir / "Printable_18Day_Field_Logbook.pdf"
 
-    n_days = int(cfg.get("collection_days_required", 18))
+    n_days = int(cfg.get("collection_days_required", 14))
+    pdf_path = Path(output_pdf) if output_pdf else deliv_dir / f"Printable_{n_days}Day_Field_Logbook.pdf"
     slots = cfg.get("slots", ["morning", "afternoon", "evening"])
     slot_windows = cfg.get("slot_windows", {})
 
@@ -49,7 +60,7 @@ def generate_printable_logbook(
         rightMargin=1.2 * cm,
         topMargin=1.2 * cm,
         bottomMargin=1.2 * cm,
-        title="DSC293 — 18-Day Printable Field Logbook",
+        title=f"DSC293 — {n_days}-Day Printable Field Logbook",
     )
     usable_w = landscape(A4)[0] - 2.4 * cm
 
@@ -87,7 +98,7 @@ def generate_printable_logbook(
             [
                 Paragraph(
                     f"{cfg.get('course', 'DSC293 — Pakistan Field Capstone')} | {cfg.get('project_code', 'Project 10 / 35')}<br/>"
-                    "<b>Grocery Checkout Queues — Store Permission Slip &amp; 18-Day Handwritten Field Logbook</b>",
+                    f"<b>Grocery Checkout Queues — Store Permission Slip &amp; {n_days}-Day Handwritten Field Logbook</b>",
                     title_style,
                 )
             ]
@@ -108,12 +119,21 @@ def generate_printable_logbook(
     story.append(Spacer(1, 0.4 * cm))
 
     story.append(Paragraph("1. Student Group & Store Permission Details", h2))
+    blank = "_____________________________________"
+    members = cfg.get("members", [])
+
+    def _member_text(idx: int) -> str:
+        if idx < len(members):
+            return f"{members[idx]['name']} ({members[idx]['reg_no']})"
+        return blank
+
+    start_date, end_date = _dataset_date_bounds(root / "data/checkout_queues.csv")
     info_table = Table(
         [
-            ["Group Name:", "_____________________________________", "Store Name & Branch:", "_____________________________________"],
-            ["Member 1 (Reg #):", "_____________________________________", "Store Area / City:", "_____________________________________"],
-            ["Member 2 (Reg #):", "_____________________________________", "Start Date (Day 1):", "_____________________________________"],
-            ["Member 3 (Reg #):", "_____________________________________", "End Date (Day 18):", "_____________________________________"],
+            ["Group Name:", cfg.get("group_name") or blank, "Store Name & Branch:", cfg.get("store_name") or blank],
+            ["Member 1 (Reg #):", _member_text(0), "Campus / City:", "Abbottabad"],
+            ["Member 2 (Reg #):", _member_text(1), "Start Date (Day 1):", start_date],
+            ["Member 3 (Reg #):", _member_text(2), f"End Date (Day {n_days}):", end_date],
         ],
         colWidths=[3.6 * cm, 9.6 * cm, 3.8 * cm, usable_w - 17.0 * cm],
     )
@@ -153,7 +173,7 @@ def generate_printable_logbook(
 
     sign_tbl = Table(
         [
-            ["Manager Approval (Day 1)", "Completion Confirmation (Day 18 — Optional)"],
+            ["Manager Approval (Day 1)", f"Completion Confirmation (Day {n_days} — Optional)"],
             [
                 "Manager Name: ______________________________\n\nSignature / Shop Stamp: ______________________\n\nDate: ___________________",
                 "Manager Name: ______________________________\n\nSignature / Shop Stamp: ______________________\n\nDate: ___________________",
@@ -186,7 +206,7 @@ def generate_printable_logbook(
         )
     )
 
-    # ---------------- PAGES 2..7: BLANK 18-DAY LOG TABLES (3 DAYS / PAGE) ----------------
+    # ---------------- LOG TABLES (3 DAYS / PAGE) ----------------
     days_per_page = 3
     headers = [
         "Day",
@@ -277,4 +297,4 @@ def generate_printable_logbook(
 
 if __name__ == "__main__":
     out = generate_printable_logbook()
-    print(f"Generated printable 18-day field logbook: {out}")
+    print(f"Generated printable field logbook: {out}")

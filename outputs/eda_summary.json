@@ -1,7 +1,7 @@
 {
-  "n_rows": 510,
-  "unique_days": 170,
-  "date_start": "2026-06-01",
+  "n_rows": 42,
+  "unique_days": 14,
+  "date_start": "2026-11-04",
   "date_end": "2026-11-17",
   "slots": [
     "morning",
@@ -9,72 +9,72 @@
     "evening"
   ],
   "overall": {
-    "avg_queue": 8.04,
-    "max_queue": 20.0,
-    "avg_counters": 2.38,
+    "avg_queue": 7.43,
+    "max_queue": 17.0,
+    "avg_counters": 2.14,
     "min_counters": 1,
     "max_counters": 5,
-    "avg_wait": 7.61,
-    "median_wait": 7.0,
-    "std_wait": 3.04,
-    "min_wait": 0.2,
-    "max_wait": 17.2,
-    "p90_wait": 11.51
+    "avg_wait": 7.81,
+    "median_wait": 7.15,
+    "std_wait": 3.3,
+    "min_wait": 1.9,
+    "max_wait": 15.9,
+    "p90_wait": 11.65
   },
   "per_slot": {
     "morning": {
-      "count": 170,
-      "avg_queue": 4.64,
-      "max_queue": 10.0,
-      "avg_counters": 1.67,
-      "avg_wait": 6.68,
-      "median_wait": 6.0,
-      "max_wait": 17.1
+      "count": 14,
+      "avg_queue": 4.0,
+      "max_queue": 7.0,
+      "avg_counters": 1.71,
+      "avg_wait": 5.49,
+      "median_wait": 5.25,
+      "max_wait": 10.5
     },
     "afternoon": {
-      "count": 170,
-      "avg_queue": 6.6,
-      "max_queue": 13.0,
-      "avg_counters": 2.15,
-      "avg_wait": 7.46,
-      "median_wait": 6.6,
-      "max_wait": 17.2
+      "count": 14,
+      "avg_queue": 6.07,
+      "max_queue": 9.0,
+      "avg_counters": 1.5,
+      "avg_wait": 9.55,
+      "median_wait": 9.15,
+      "max_wait": 15.9
     },
     "evening": {
-      "count": 170,
-      "avg_queue": 12.86,
-      "max_queue": 20.0,
-      "avg_counters": 3.34,
-      "avg_wait": 8.7,
-      "median_wait": 8.5,
-      "max_wait": 16.2
+      "count": 14,
+      "avg_queue": 12.21,
+      "max_queue": 17.0,
+      "avg_counters": 3.21,
+      "avg_wait": 8.4,
+      "median_wait": 8.1,
+      "max_wait": 13.4
     }
   },
   "busiest_window": {
-    "day": "Sat",
-    "slot": "evening",
-    "avg_queue": 15.71,
-    "avg_wait": 9.35
+    "day": "Tue",
+    "slot": "afternoon",
+    "avg_queue": 6.5,
+    "avg_wait": 13.2
   },
   "quietest_window": {
     "day": "Fri",
-    "slot": "morning",
-    "avg_queue": 4.21,
-    "avg_wait": 5.45
+    "slot": "afternoon",
+    "avg_queue": 3.0,
+    "avg_wait": 4.15
   },
   "correlations": {
-    "queue_size_vs_wait": 0.372,
-    "open_counter_vs_wait": -0.244,
-    "queue_per_counter_vs_wait": 0.975
+    "queue_size_vs_wait": 0.373,
+    "open_counter_vs_wait": -0.269,
+    "queue_per_counter_vs_wait": 0.973
   },
   "validation": {
     "source_path": "/home/zayn/grocery-checkout-queues/data/checkout_queues.csv",
-    "n_rows": 510,
-    "unique_days": 170,
-    "required_days": 18,
-    "expected_rows": 54,
+    "n_rows": 42,
+    "unique_days": 14,
+    "required_days": 14,
+    "expected_rows": 42,
     "meets_day_requirement": true,
-    "date_start": "2026-06-01",
+    "date_start": "2026-11-04",
     "date_end": "2026-11-17",
     "slots": [
       "morning",

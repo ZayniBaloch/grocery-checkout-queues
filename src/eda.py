@@ -224,7 +224,7 @@ def plot_daily_trend(df: pd.DataFrame, output_path: Path) -> None:
 def run_eda(
     csv_path: str | Path = "data/checkout_queues.csv",
     output_dir: str | Path = "outputs",
-    required_days: int = 18,
+    required_days: int = 14,
     slots_per_day: int = 3,
 ) -> dict[str, Any]:
     """Execute full EDA and save figures + JSON summary."""

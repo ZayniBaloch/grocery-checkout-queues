@@ -49,7 +49,7 @@ def order_slots(slots: list[str]) -> list[str]:
 
 def validate_and_load_dataset(
     csv_path: str | Path,
-    required_days: int = 18,
+    required_days: int = 14,
     slots_per_day: int = 3,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """
@@ -132,7 +132,7 @@ def validate_and_load_dataset(
             "Confirm whether multiple observations per slot were intentional."
         )
 
-    # Coverage check against teacher requirement (18 days x 3 slots = 54 rows)
+    # Coverage check against configured day requirement (e.g. 14 days x 3 slots = 42 rows)
     unique_days = int(df["date"].dt.date.nunique())
     unique_slots = order_slots(df["slot"].unique().tolist())
     expected_rows = required_days * slots_per_day

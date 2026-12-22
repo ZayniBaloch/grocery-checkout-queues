@@ -6,7 +6,7 @@
   "decision_question": "Estimate customer waiting time and advise optimal staffed checkout counters.",
   "university": "COMSATS University Islamabad, Abbottabad Campus",
   "department": "Department of Computer Science — BS (CS)",
-  "collection_days_required": 18,
+  "collection_days_required": 14,
   "slots_per_day": 3,
   "slots": ["morning", "afternoon", "evening"],
   "slot_windows": {
@@ -16,12 +16,14 @@
   },
   "target_wait_minutes": 5.0,
   "max_counters_to_simulate": 6,
-  "group_name": "Individual Capstone",
+  "group_name": "Group Capstone",
   "store_name": "Local Grocery Store (Abbottabad)",
   "members": [
-    {"name": "M. Zain-ul-Abideen Asghar", "reg_no": "CIIT/FA23-BCS-092/ATD"}
+    {"name": "M Zain ul Abideen Asghar", "reg_no": "FA23-BCS-092"},
+    {"name": "Syed Mujtaba", "reg_no": "FA23-BCS-117"},
+    {"name": "Saad Tanveer", "reg_no": "FA23-BCS-102"}
   ],
   "instructor_name": "Course Instructor — DSC293",
   "submission_date": "December 2026",
-  "github_url": "https://github.com/zaingu89/grocery-checkout-queues"
+  "github_url": "https://github.com/ZayniBaloch/grocery-checkout-queues"
 }
